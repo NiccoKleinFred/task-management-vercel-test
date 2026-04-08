@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import TaskList from "../components/TaskList";
 import AddTask from "../components/AddTask";
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 export default function Dashboard() {
   const { isAuthenticated, user, isLoading } = useAuth0();
   const [tasks, setTasks] = useState([]);
@@ -27,7 +29,7 @@ export default function Dashboard() {
 
   const fetchUserId = async () => {
     try {
-      const response = await fetch(`/api/users/auth0/${user.sub}`);
+      const response = await fetch(`${API_BASE}/api/users/auth0/${user.sub}`);
       if (response.ok) {
         const data = await response.json();
         setUserId(data.user.id);
@@ -44,7 +46,7 @@ export default function Dashboard() {
   const fetchUserTasks = async () => {
     try {
       setTasksLoading(true);
-      const response = await fetch(`/api/tasks/user/${userId}`);
+      const response = await fetch(`${API_BASE}/api/tasks/user/${userId}`);
       if (response.ok) {
         const data = await response.json();
         // Map database tasks to frontend format
@@ -75,7 +77,7 @@ export default function Dashboard() {
     }
 
     try {
-      const response = await fetch("/api/tasks", {
+      const response = await fetch(`${API_BASE}/api/tasks`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -115,7 +117,7 @@ export default function Dashboard() {
   // ❌ Delete task from database
   const handleDeleteTask = async (id) => {
     try {
-      const response = await fetch(`/api/tasks/${id}`, {
+      const response = await fetch(`${API_BASE}/api/tasks/${id}`, {
         method: "DELETE"
       });
 
@@ -134,7 +136,7 @@ export default function Dashboard() {
   // 🔄 Update task status in database
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`/api/tasks/${id}`, {
+      const response = await fetch(`${API_BASE}/api/tasks/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 function App() {
   const {
     isLoading,
@@ -32,7 +34,7 @@ function App() {
       };
       console.log("Sending payload:", payload);
 
-      const response = await fetch("/api/auth/sync-user", {
+      const response = await fetch(`${API_BASE}/api/auth/sync-user`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
