@@ -27,19 +27,51 @@ export default function Dashboard() {
     }
   }, [userId]);
 
+  const syncUserRecord = async () => {
+    const response = await fetch(`${API_BASE}/api/auth/sync-user`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        auth0_id: user.sub,
+        name: user.name,
+        email: user.email,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to sync user");
+    }
+
+    return data.user;
+  };
+
   const fetchUserId = async () => {
     try {
-      const response = await fetch(`${API_BASE}/api/users/auth0/${user.sub}`);
+      setError("");
+      const encodedAuth0Id = encodeURIComponent(user.sub);
+      const response = await fetch(`${API_BASE}/api/users/auth0/${encodedAuth0Id}`);
+
       if (response.ok) {
         const data = await response.json();
         setUserId(data.user.id);
-      } else {
-        console.error("User not found in database");
-        setError("User not found. Please refresh the page.");
+        return;
       }
+
+      if (response.status === 404) {
+        const syncedUser = await syncUserRecord();
+        setUserId(syncedUser.id);
+        return;
+      }
+
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Failed to fetch user");
     } catch (error) {
       console.error("Error fetching user:", error);
-      setError("Error loading user data");
+      setError(error.message || "Error loading user data");
     }
   };
 
